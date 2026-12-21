@@ -110,3 +110,10 @@ class BookingService:
         }
         self.bookings.append(new_booking)
         return new_booking
+    def cancel_booking(self, booking_id):
+        """Cancel a booking by its ID, or raise a BookingError if not found."""
+        for i, booking in enumerate(self.bookings):
+            if booking['id'] == booking_id:
+                del self.bookings[i]
+                return
+        raise BookingError(f"No booking found with ID {booking_id}")
