@@ -74,3 +74,10 @@ class BookingService:
     def __init__(self):
         self.bookings = []
         self.next_id = 1
+        
+class OverlapError(BookingError):
+    """Slot overlaps an existing booking."""    
+
+class OutsideHoursError(BookingError):
+    """Requested time is outside opening hours or on a weekend."""    
+    
