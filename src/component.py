@@ -4,6 +4,7 @@ Rules:
   R1. Client name must be non-empty and at most 50 characters.
   R2. Duration must be 15-120 minutes (inclusive), in steps of 15.
   R3. Bookings must be on a weekday, between 09:00 and 17:00.
+  R4. Two bookings in the same room may not overlap.
 """
 
 from datetime import datetime, timedelta
@@ -26,6 +27,10 @@ class InvalidSlotError(BookingError):
 
 class OutsideHoursError(BookingError):
     """Requested time is outside opening hours or on a weekend."""
+
+
+class OverlapError(BookingError):
+    """Slot overlaps an existing booking."""
 
 
 def validate_client(client):
@@ -67,17 +72,41 @@ def validate_hours(start, duration):
         )
 
 
-def booking_overlap(first_start, first_end,  second_start, second_end):
-       return first_start < second_end and second_start < first_end
+def booking_overlap(first_start, first_end, second_start, second_end):
+    """Return True if two time ranges overlap (touching edges do not)."""
+    return first_start < second_end and second_start < first_end
+
 
 class BookingService:
+    """Stores bookings and applies the rules when a new one is requested."""
+
     def __init__(self):
         self.bookings = []
         self.next_id = 1
-        
-class OverlapError(BookingError):
-    """Slot overlaps an existing booking."""    
 
-class OutsideHoursError(BookingError):
-    """Requested time is outside opening hours or on a weekend."""    
-    
+    def reserve_slot(self, client, room, start, duration):
+        """Book a slot for a client in a room, or raise a BookingError."""
+        client = validate_client(client)
+        validate_duration(duration)
+        validate_hours(start, duration)
+
+        end = start + timedelta(minutes=duration)
+
+        for booking in self.bookings:
+            same_room = booking['room'] == room
+            if same_room and booking_overlap(
+                start, end, booking['start'], booking['end']
+            ):
+                raise OverlapError("Requested slot overlaps an existing booking")
+
+        booking_id = self.next_id
+        self.next_id += 1
+        new_booking = {
+            'id': booking_id,
+            'client': client,
+            'room': room,
+            'start': start,
+            'end': end,
+        }
+        self.bookings.append(new_booking)
+        return new_booking
