@@ -5,9 +5,13 @@ Rules:
   R2. Duration must be 15-120 minutes (inclusive), in steps of 15.
   R3. Bookings must be on a weekday, between 09:00 and 17:00.
   R4. Two bookings in the same room may not overlap.
+  R5. A booking can be cancelled by its ID, which frees the slot.
 """
 
 from datetime import datetime, timedelta
+import logging
+
+logger = logging.getLogger("slotbook")
 
 OPEN_HOUR = 9
 CLOSE_HOUR = 17
@@ -97,6 +101,9 @@ class BookingService:
             if same_room and booking_overlap(
                 start, end, booking['start'], booking['end']
             ):
+                logger.warning(
+                    "Rejected booking: clash in room %s at %s", room, start
+                )
                 raise OverlapError("Requested slot overlaps an existing booking")
 
         booking_id = self.next_id
@@ -109,11 +116,19 @@ class BookingService:
             'end': end,
         }
         self.bookings.append(new_booking)
+        logger.info("Booked #%s for %s in room %s", booking_id, client, room)
         return new_booking
+
     def cancel_booking(self, booking_id):
         """Cancel a booking by its ID, or raise a BookingError if not found."""
         for i, booking in enumerate(self.bookings):
             if booking['id'] == booking_id:
                 del self.bookings[i]
+                logger.info("Cancelled booking #%s", booking_id)
                 return
         raise BookingError(f"No booking found with ID {booking_id}")
+
+    def list_room(self, room):
+        """Return a room's bookings, earliest first."""
+        in_room = [b for b in self.bookings if b['room'] == room]
+        return sorted(in_room, key=lambda b: b['start'])
