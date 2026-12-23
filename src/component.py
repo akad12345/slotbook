@@ -80,6 +80,10 @@ def booking_overlap(first_start, first_end, second_start, second_end):
     """Return True if two time ranges overlap (touching edges do not)."""
     return first_start < second_end and second_start < first_end
 
+def validate_room(room):
+    """Reject a missing or blank room name (R6)."""
+    if not isinstance(room, str) or not room.strip():
+        raise InvalidSlotError("A room name is required")
 
 class BookingService:
     """Stores bookings and applies the rules when a new one is requested."""
