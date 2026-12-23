@@ -1,8 +1,9 @@
 pipeline {
     agent any
 
-    environment {
+        environment {
         PATH = "C:\\Users\\victo\\AppData\\Local\\Programs\\Python\\Python312;C:\\Users\\victo\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;${env.PATH}"
+        DOCKER_HOST = 'npipe:////./pipe/dockerDesktopLinuxEngine'
     }
 
     stages {
