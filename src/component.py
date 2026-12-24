@@ -6,7 +6,8 @@ Rules:
   R3. Bookings must be on a weekday, between 09:00 and 17:00.
   R4. Two bookings in the same room may not overlap.
   R5. A booking can be cancelled by its ID, which frees the slot.
-"""
+  R6. A booking must name a room (not empty or blank). to the rules list in the docstring at the top.
+  """
 
 from datetime import datetime, timedelta
 import logging
@@ -99,6 +100,7 @@ class BookingService:
         client = validate_client(client)
         validate_duration(duration)
         validate_hours(start, duration)
+        validate_room(room)
 
         end = start + timedelta(minutes=duration)
 
