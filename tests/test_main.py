@@ -7,7 +7,7 @@ def test_sample_data_prints_accepted_and_rejected_bookings(capsys):
     main()
     output = capsys.readouterr().out
     assert "SlotBook sample data" in output
-    assert "OK   #1 Ada" in output
+    assert "OK   #1 bright" in output
     assert "FAIL Grace" in output
-    assert "OK   #2 Linus" in output
-    assert "FAIL Alan" in output
+    assert "OK   #2 abigail" in output
+    assert "FAIL Akad" in output

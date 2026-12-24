@@ -15,10 +15,10 @@ def main():
     service = BookingService()
     # 11 January 2027 is a Monday, 16 January is a Saturday.
     sample_data = [
-        ("Ada", "Room A", datetime(2027, 1, 11, 10, 0), 60),
+        ("bright", "Room A", datetime(2027, 1, 11, 10, 0), 60),
         ("Grace", "Room A", datetime(2027, 1, 11, 10, 30), 30),
-        ("Linus", "Room A", datetime(2027, 1, 11, 11, 0), 30),
-        ("Alan", "Room A", datetime(2027, 1, 16, 10, 0), 30),
+        ("abigail", "Room A", datetime(2027, 1, 11, 11, 0), 30),
+        ("Akad", "Room A", datetime(2027, 1, 16, 10, 0), 30),
     ]
     for client, room, start, duration in sample_data:
         try:

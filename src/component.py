@@ -6,6 +6,7 @@ Rules:
   R3. Bookings must be on a weekday, between 09:00 and 17:00.
   R4. Two bookings in the same room may not overlap.
   R5. A booking can be cancelled by its ID, which frees the slot.
+  R6. A booking must name a room (not empty or blank).
 """
 
 from datetime import datetime, timedelta
@@ -81,6 +82,12 @@ def booking_overlap(first_start, first_end, second_start, second_end):
     return first_start < second_end and second_start < first_end
 
 
+def validate_room(room):
+    """Reject a missing or blank room name (R6)."""
+    if not isinstance(room, str) or not room.strip():
+        raise InvalidSlotError("A room name is required")
+
+
 class BookingService:
     """Stores bookings and applies the rules when a new one is requested."""
 
@@ -93,6 +100,7 @@ class BookingService:
         client = validate_client(client)
         validate_duration(duration)
         validate_hours(start, duration)
+        validate_room(room)
 
         end = start + timedelta(minutes=duration)
 
